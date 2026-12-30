@@ -67,7 +67,13 @@ Self-taught full-stack web developer focused on **Next.js (App Router)**, **SaaS
 ## 📦 Latest Repos
 
 <!-- LATEST_REPOS:START -->
-_Auto-updated daily by GitHub Actions ([update-readme.yml](./.github/workflows/update-readme.yml))._
+| Repository | Description | Language | Stars | Updated |
+| :--- | :--- | :---: | :---: | :---: |
+| [**file-share**](https://github.com/ThatDev05/file-share) | No description yet. | JavaScript | ⭐ 0 | 2026-03-01 |
+| [**Blog**](https://github.com/ThatDev05/Blog) | No description yet. | TypeScript | ⭐ 0 | 2026-02-26 |
+| [**Netflix-Clone**](https://github.com/ThatDev05/Netflix-Clone) | No description yet. | HTML | ⭐ 0 | 2024-12-06 |
+
+_Last updated: 2026-12-30 09:41 UTC_
 <!-- LATEST_REPOS:END -->
 
 ## ⚡ Recent Activity
