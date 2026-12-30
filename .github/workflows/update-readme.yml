@@ -1,0 +1,181 @@
+name: Update Profile README
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Update Latest Repos & Recent Activity in README.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ThatDev05
+        run: |
+          node <<'EOF'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const username = process.env.GITHUB_USERNAME || 'ThatDev05';
+          const token = process.env.GITHUB_TOKEN || '';
+          const readmePath = path.join(process.cwd(), 'README.md');
+
+          const headers = {
+            'Accept': 'application/vnd.github+json',
+            'User-Agent': `${username}-readme-updater`,
+          };
+          if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+          }
+
+          async function fetchJson(url) {
+            const res = await fetch(url, { headers });
+            if (!res.ok) {
+              throw new Error(`GitHub API ${res.status} for ${url}`);
+            }
+            return res.json();
+          }
+
+          function replaceSection(content, marker, body) {
+            const startTag = `<!-- ${marker}:START -->`;
+            const endTag = `<!-- ${marker}:END -->`;
+            const startIdx = content.indexOf(startTag);
+            const endIdx = content.indexOf(endTag);
+            if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
+              console.warn(`Markers ${startTag} / ${endTag} not found; skipping.`);
+              return content;
+            }
+            return (
+              content.slice(0, startIdx + startTag.length) +
+              `\n${body}\n` +
+              content.slice(endIdx)
+            );
+          }
+
+          function formatDate(iso) {
+            return new Date(iso).toISOString().slice(0, 10);
+          }
+
+          function formatEvent(event) {
+            const repoName = event.repo?.name || '';
+            const repoUrl = repoName ? `https://github.com/${repoName}` : '';
+            const repoLink = repoName ? `[${repoName}](${repoUrl})` : 'a repository';
+            const date = event.created_at ? ` (${formatDate(event.created_at)})` : '';
+
+            switch (event.type) {
+              case 'PushEvent': {
+                const count = event.payload?.commits?.length || 1;
+                return `- Pushed **${count}** commit${count === 1 ? '' : 's'} to ${repoLink}${date}`;
+              }
+              case 'PullRequestEvent': {
+                const action = event.payload?.action || 'updated';
+                const num = event.payload?.pull_request?.number;
+                const url = event.payload?.pull_request?.html_url || repoUrl;
+                const label = num ? `[PR #${num}](${url})` : 'a pull request';
+                return `- ${action[0].toUpperCase() + action.slice(1)} ${label} in ${repoLink}${date}`;
+              }
+              case 'IssuesEvent': {
+                const action = event.payload?.action || 'updated';
+                const num = event.payload?.issue?.number;
+                const url = event.payload?.issue?.html_url || repoUrl;
+                const label = num ? `[Issue #${num}](${url})` : 'an issue';
+                return `- ${action[0].toUpperCase() + action.slice(1)} ${label} in ${repoLink}${date}`;
+              }
+              case 'CreateEvent': {
+                const refType = event.payload?.ref_type || 'repository';
+                const ref = event.payload?.ref ? ` \`${event.payload.ref}\`` : '';
+                return `- Created ${refType}${ref} in ${repoLink}${date}`;
+              }
+              case 'ReleaseEvent': {
+                const tag = event.payload?.release?.tag_name || 'release';
+                return `- Published release \`${tag}\` in ${repoLink}${date}`;
+              }
+              case 'WatchEvent':
+                return `- Starred ${repoLink}${date}`;
+              case 'ForkEvent':
+                return `- Forked ${repoLink}${date}`;
+              default:
+                return null;
+            }
+          }
+
+          (async () => {
+            let readme = fs.readFileSync(readmePath, 'utf8');
+            const updatedAt = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+
+            try {
+              const repos = await fetchJson(
+                `https://api.github.com/users/${username}/repos?sort=updated&per_page=10&type=owner`
+              );
+              const filtered = repos
+                .filter((r) => !r.fork && r.name.toLowerCase() !== username.toLowerCase())
+                .slice(0, 5);
+
+              if (filtered.length > 0) {
+                const rows = filtered.map((r) => {
+                  const desc = (r.description || 'No description yet.').replace(/\|/g, '\\|');
+                  const lang = r.language || '—';
+                  const stars = r.stargazers_count ?? 0;
+                  return `| [**${r.name}**](${r.html_url}) | ${desc} | ${lang} | ⭐ ${stars} | ${formatDate(r.updated_at)} |`;
+                });
+                const table = [
+                  '| Repository | Description | Language | Stars | Updated |',
+                  '| :--- | :--- | :---: | :---: | :---: |',
+                  ...rows,
+                  '',
+                  `_Last updated: ${updatedAt}_`,
+                ].join('\n');
+                readme = replaceSection(readme, 'LATEST_REPOS', table);
+              }
+            } catch (err) {
+              console.warn('Could not update LATEST_REPOS:', err.message);
+            }
+
+            try {
+              const events = await fetchJson(
+                `https://api.github.com/users/${username}/events/public?per_page=20`
+              );
+              const lines = events
+                .map(formatEvent)
+                .filter(Boolean)
+                .slice(0, 5);
+
+              if (lines.length > 0) {
+                const section = [...lines, '', `_Last updated: ${updatedAt}_`].join('\n');
+                readme = replaceSection(readme, 'RECENT_ACTIVITY', section);
+              }
+            } catch (err) {
+              console.warn('Could not update RECENT_ACTIVITY:', err.message);
+            }
+
+            fs.writeFileSync(readmePath, readme, 'utf8');
+            console.log('README update script finished.');
+          })();
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet README.md; then
+            echo "No changes to README.md."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: update README with latest repos and activity"
+          git push

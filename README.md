@@ -60,6 +60,22 @@ Self-taught full-stack web developer focused on **Next.js (App Router)**, **SaaS
 | **Blogy** | <img src="./assets/blogy-preview.png" alt="Blogy screenshot" width="220"> | Next.js App Router, MongoDB, Vercel — [Live](https://blogyyy.vercel.app/) |
 | **VlogPick** | <img src="./assets/vlogpick-preview.png" alt="VlogPick screenshot" width="220"> | Next.js App Router, curation UI, Vercel — [Live](https://vlog-pick.vercel.app/) |
 
+## 🏗️ Architecture
+
+![Full-Stack Architecture](./assets/architecture.svg)
+
+## 📦 Latest Repos
+
+<!-- LATEST_REPOS:START -->
+_Auto-updated daily by GitHub Actions ([update-readme.yml](./.github/workflows/update-readme.yml))._
+<!-- LATEST_REPOS:END -->
+
+## ⚡ Recent Activity
+
+<!-- RECENT_ACTIVITY:START -->
+_Auto-updated daily by GitHub Actions ([update-readme.yml](./.github/workflows/update-readme.yml))._
+<!-- RECENT_ACTIVITY:END -->
+
 ### ✍️ Random Dev Quote
 
 ![Dev Quote](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=radical)
