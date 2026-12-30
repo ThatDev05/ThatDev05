@@ -69,17 +69,20 @@ Self-taught full-stack web developer focused on **Next.js (App Router)**, **SaaS
 <!-- LATEST_REPOS:START -->
 | Repository | Description | Language | Stars | Updated |
 | :--- | :--- | :---: | :---: | :---: |
-| [**file-share**](https://github.com/ThatDev05/file-share) | No description yet. | JavaScript | ⭐ 0 | 2026-03-01 |
-| [**Blog**](https://github.com/ThatDev05/Blog) | No description yet. | TypeScript | ⭐ 0 | 2026-02-26 |
+| [**Blog**](https://github.com/ThatDev05/Blog) | No description yet. | TypeScript | ⭐ 1 | 2026-12-30 |
+| [**file-share**](https://github.com/ThatDev05/file-share) | No description yet. | JavaScript | ⭐ 1 | 2026-12-30 |
 | [**Netflix-Clone**](https://github.com/ThatDev05/Netflix-Clone) | No description yet. | HTML | ⭐ 0 | 2024-12-06 |
 
-_Last updated: 2026-12-30 09:41 UTC_
+_Last updated: 2026-12-30 12:04 UTC_
 <!-- LATEST_REPOS:END -->
 
 ## ⚡ Recent Activity
 
 <!-- RECENT_ACTIVITY:START -->
-_Auto-updated daily by GitHub Actions ([update-readme.yml](./.github/workflows/update-readme.yml))._
+- Starred [ThatDev05/Blog](https://github.com/ThatDev05/Blog) (2026-12-30)
+- Starred [ThatDev05/file-share](https://github.com/ThatDev05/file-share) (2026-12-30)
+
+_Last updated: 2026-12-30 12:04 UTC_
 <!-- RECENT_ACTIVITY:END -->
 
 ### ✍️ Random Dev Quote
